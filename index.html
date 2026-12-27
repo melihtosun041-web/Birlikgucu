@@ -1,5 +1,6 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#7c1b21"><link rel="apple-touch-icon" href="icon-192.png">
 <title>Ankara Birlik Gücü</title>
 <meta name="claude:search" content="Ankara Birlik Gücü futbol takımı mobil uygulaması. Sıradaki maç geri sayımı, haberler, ilk 11 saha dizilişi, maç merkezi ve puan durumu; yönetici panelden düzenler. Koyu zemin, kırmızı başlık.">
 <style>
@@ -164,4 +165,5 @@ ciz();git('ana');setInterval(sayac,1000);
  if(!db){$('durum').textContent='Verilere ulaşılamadı. Sayfayı yeniden aç.';return}
  $('durum').textContent='';
  for(const ad in D)db.doc('takim/'+ad).onSnapshot(s=>{hazir[ad]=1;if(s.exists)D[ad]={...D[ad],...s.data()};else if(ad==='maclar')D[ad]={liste:[]};ciz();doldur(ad)},()=>$('durum').textContent='Veriler yüklenemedi. Sayfayı yeniden aç.')})();
-</script></body></html>
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body></html>
