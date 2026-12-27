@@ -47,7 +47,7 @@ table{width:100%;border-collapse:collapse;text-align:center}td,th{padding:8px 3p
 <section id="admin" hidden>
 <div class="k"><h2>İlk 11</h2><select id="dizilis" aria-label="Diziliş"><option>4-3-3</option><option>4-4-2</option><option>4-2-3-1</option><option>3-5-2</option></select><div id="f11"></div>
 <textarea id="yedek" placeholder="Yedekler: 12 Volkan, 14 Oğuz" aria-label="Yedekler"></textarea><input id="td" placeholder="Teknik direktör" aria-label="Teknik direktör"><button class="ana" id="kk">Kadroyu kaydet</button></div>
-<div class="k"><h2>Maç</h2><select id="sec" aria-label="Maç seç"></select><div id="mf"></div><button class="ana" id="mk">Maçı kaydet</button><button id="ms" style="margin-top:6px">Seçili maçı sil</button></div>
+<div class="k"><h2>Maç</h2><select id="sec" aria-label="Maç seç"></select><div id="mf"></div><label class="g">Rakip logosu (isteğe bağlı)<input id="lf" type="file" accept="image/*"></label><button class="ana" id="mk">Maçı kaydet</button><button id="ms" style="margin-top:6px">Seçili maçı sil</button></div>
 <div class="k"><h2>Haber ekle</h2><input id="hb" placeholder="Başlık" aria-label="Haber başlığı"><textarea id="hm" rows="3" placeholder="Haber metni" aria-label="Haber metni"></textarea><label class="g">Fotoğraf (isteğe bağlı)<input id="hf" type="file" accept="image/*"></label><button class="ana" id="hk">Haberi yayınla</button><div id="hdurum" role="status"></div><div id="hl"></div></div>
 <div class="k"><h2>Oyuncular</h2><textarea id="oyt" rows="6" aria-label="Oyuncu istatistikleri" placeholder="Her satıra bir oyuncu: İsim, Mevki, Maç, Gol, Asist"></textarea><button class="ana" id="oyk">Oyuncuları kaydet</button></div>
 <div class="k"><h2>Puan durumu</h2><textarea id="pt" rows="5" aria-label="Puan durumu" placeholder="Her satıra bir takım: Takım, O, G, B, M, Puan"></textarea><button class="ana" id="pk">Puan durumunu kaydet</button></div>
@@ -81,13 +81,13 @@ const skorlu=m=>(m.biz??'')!==''&&(m.onlar??'')!=='';
 const sirali=()=>[...D.maclar.liste].sort((a,b)=>(a.tarih+a.saat).localeCompare(b.tarih+b.saat));
 const tarih=m=>[m.tarih&&new Date(m.tarih+'T00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'}),m.saat].filter(Boolean).join(' ')||'Tarih belli değil';
 const satir=t=>(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
-function takim(ad){const d=E('div');let l;if(ad===BIZ){l=E('img','am');l.src=document.querySelector('header img').src;l.alt=''}else l=E('div','am',ad.slice(0,2).toLocaleUpperCase('tr'));return A(d,l,E('div','',ad))}
+function takim(ad,logo){const d=E('div');let l;if(ad===BIZ){l=E('img','am');l.src=document.querySelector('header img').src;l.alt=''}else if(logo){l=E('img','am');l.src=logo;l.alt='';l.style.objectFit='contain'}else l=E('div','am',ad.slice(0,2).toLocaleUpperCase('tr'));return A(d,l,E('div','',ad))}
 function macKart(m,sonraki){
  const k=E('div','k'+(sonraki?' s':'')),o=E('div','orta',skorlu(m)?m.biz+' - '+m.onlar:'VS');
  if(sonraki)k.append(E('div','et',m.canli?'CANLI':'SIRADAKİ MAÇ'));
  if(m.canli&&m.dk)o.prepend(E('small','',m.dk+"'"));
  if(sonraki&&!m.canli){o.textContent='';o.id='say';o.style.fontSize='17px'}
- A(k,A(E('div','vs'),takim(BIZ),o,takim(m.rakip)),E('div','g',[tarih(m),m.yer].filter(Boolean).join(', ')));
+ A(k,A(E('div','vs'),takim(BIZ),o,takim(m.rakip,m.logo)),E('div','g',[tarih(m),m.yer].filter(Boolean).join(', ')));
  if(m.goller)k.append(E('div','',m.goller));return k}
 function sayac(){const e=$('say');if(!e)return;const m=sirali().find(m=>!skorlu(m));let f=m&&m.tarih?new Date(m.tarih+'T'+(m.saat||'00:00'))-Date.now():NaN;
  if(!(f>0)){e.textContent='VS';return}f=Math.floor(f/1000);const p=n=>String(n).padStart(2,'0');e.textContent=Math.floor(f/86400)+' GÜN '+p(Math.floor(f/3600)%24)+':'+p(Math.floor(f/60)%60)+':'+p(f%60)}
@@ -128,11 +128,11 @@ for(const k in alan){const e=E(k==='anlatim'?'textarea':'input');e.id=k;e.placeh
 const cl=E('input');cl.type='checkbox';cl.id='canli';cl.style.width='auto';$('mf').append(A(E('label'),cl,' Maç şu an canlı'));
 function doldur(ad){if(kirli[ad])return;if(ad==='kadro'){const K=D.kadro;['dizilis','yedek','td'].forEach(k=>$(k).value=K[k]||'');for(let i=0;i<11;i++){$('no'+i).value=K.oyuncular[i]?.no||'';$('ad'+i).value=K.oyuncular[i]?.ad||''}}if(ad==='puan')$('pt').value=D.puan.metin;if(ad==='oyuncu')$('oyt').value=D.oyuncu.metin}
 $('admin').addEventListener('input',e=>{const t=e.target.id;kirli[t==='haber'?'haber':t==='pt'?'puan':t==='oyt'?'oyuncu':/^(no|ad|dizilis|yedek|td)/.test(t)?'kadro':'mac']=1});
-$('sec').onchange=()=>{const m=D.maclar.liste.find(x=>x.id===$('sec').value)||{};for(const k in alan)$(k).value=m[k]||'';cl.checked=!!m.canli};
+$('sec').onchange=()=>{const m=D.maclar.liste.find(x=>x.id===$('sec').value)||{};for(const k in alan)$(k).value=m[k]||'';cl.checked=!!m.canli;$('lf').value=''};
 async function yaz(ad,veri){if(!db||!hazir[ad]){$('durum').textContent='Veriler yüklenmedi, kaydedilemedi.';return}
- try{await db.doc('takim/'+ad).set(veri);$('durum').textContent='Kaydedildi';kirli[ad]=0;setTimeout(()=>$('durum').textContent='',2500);return 1}catch(e){$('durum').textContent='Kaydedilemedi. Bağlantını kontrol edip tekrar dene.'}}
+ try{await db.doc('takim/'+ad).set(veri);$('durum').textContent='Kaydedildi';kirli[ad]=0;setTimeout(()=>$('durum').textContent='',2500);return 1}catch(e){const n={401:'Anahtar geçersiz ya da süresi dolmuş.',403:'Anahtarda Contents yazma izni yok.',404:'veri.json bulunamadı ya da anahtar bu depoya erişemiyor.',409:'Dosya aynı anda değişti, tekrar kaydet.',422:'GitHub kaydı kabul etmedi.'};$('durum').textContent='Kaydedilemedi (hata '+(e.kod||e.name)+'). '+(n[e.kod]||e.message);alert($('durum').textContent)}}
 $('kk').onclick=()=>yaz('kadro',{dizilis:$('dizilis').value,yedek:$('yedek').value,td:$('td').value,oyuncular:[...Array(11)].map((_,i)=>({no:$('no'+i).value,ad:$('ad'+i).value.trim()}))});
-async function kucult(f){const i=await createImageBitmap(f),o=Math.min(1,1200/Math.max(i.width,i.height)),c=E('canvas');c.width=i.width*o;c.height=i.height*o;c.getContext('2d').drawImage(i,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.82))}
+async function kucult(f){const i=await createImageBitmap(f),o=Math.min(1,1200/Math.max(i.width,i.height)),c=E('canvas');c.width=i.width*o;c.height=i.height*o;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.82))}
 $('hk').onclick=async()=>{const b=$('hb').value.trim(),f=$('hf').files[0],d=$('hdurum'),btn=$('hk');if(!b){d.textContent='Başlık yaz.';return}if(!hazir.haber){d.textContent='Veriler henüz yüklenmedi.';return}
  btn.disabled=true;let r='';
  try{if(f){if(!assets)throw 0;d.textContent='Fotoğraf yükleniyor…';r=(await assets.upload(await kucult(f))).id}
@@ -142,7 +142,9 @@ $('hk').onclick=async()=>{const b=$('hb').value.trim(),f=$('hf').files[0],d=$('h
 $('pk').onclick=()=>yaz('puan',{metin:$('pt').value});
 $('oyk').onclick=()=>yaz('oyuncu',{metin:$('oyt').value});
 $('mk').onclick=async()=>{const m={id:$('sec').value||String(Date.now()),canli:cl.checked};for(const k in alan)m[k]=$(k).value.trim();if(!m.rakip){$('durum').textContent='Rakip takımın adını yaz.';return}
- if(await yaz('maclar',{liste:[...D.maclar.liste.filter(x=>x.id!==m.id).map(x=>m.canli?{...x,canli:false}:x),m]})){$('sec').value=m.id}};
+ const eski=D.maclar.liste.find(x=>x.id===m.id),f=$('lf').files[0];m.logo=eski?.logo||D.maclar.liste.find(x=>x.logo&&x.rakip===m.rakip)?.logo||'';
+ if(f){try{$('durum').textContent='Logo yükleniyor…';m.logo=(await assets.upload(await kucult(f))).id}catch(e){$('durum').textContent='Logo yüklenemedi (hata '+(e.kod||e.name)+').';return}}
+ if(await yaz('maclar',{liste:[...D.maclar.liste.filter(x=>x.id!==m.id).map(x=>m.canli?{...x,canli:false}:x),m]})){$('sec').value=m.id;$('lf').value=''}};
 $('ms').onclick=async()=>{const id=$('sec').value,b=$('ms');if(!id)return;if(silOnay!==id){silOnay=id;b.textContent='Emin misin? Tekrar dokun';return}if(await yaz('maclar',{liste:D.maclar.liste.filter(x=>x.id!==id)})){$('sec').value='';$('sec').onchange()}b.textContent='Seçili maçı sil';silOnay=0};
 const KASA='abg-kasa:'+location.pathname,enc=new TextEncoder();
 const anahtar=async(p,tuz)=>crypto.subtle.deriveKey({name:'PBKDF2',salt:tuz,iterations:250000,hash:'SHA-256'},await crypto.subtle.importKey('raw',enc.encode(p),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
