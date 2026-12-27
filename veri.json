@@ -21,5 +21,56 @@
     "logo": "foto/1798388441848.jpg"
    }
   ]
+ },
+ "kadro": {
+  "dizilis": "4-3-3",
+  "yedek": "",
+  "td": "",
+  "oyuncular": [
+   {
+    "no": "1",
+    "ad": "Muslera"
+   },
+   {
+    "no": "4",
+    "ad": "Vandijk"
+   },
+   {
+    "no": "3",
+    "ad": "Abdülkerim"
+   },
+   {
+    "no": "2",
+    "ad": "Bitshiabu"
+   },
+   {
+    "no": "7",
+    "ad": "Abdallah"
+   },
+   {
+    "no": "10",
+    "ad": "Sane"
+   },
+   {
+    "no": "5",
+    "ad": "Bernardo Silva"
+   },
+   {
+    "no": "6",
+    "ad": "Mauricio"
+   },
+   {
+    "no": "25",
+    "ad": "Batrakov"
+   },
+   {
+    "no": "32",
+    "ad": "Benzema"
+   },
+   {
+    "no": "9",
+    "ad": "Muhammed"
+   }
+  ]
  }
 }
