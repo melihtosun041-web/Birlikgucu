@@ -1,5 +1,25 @@
 {
  "maclar": {
-  "liste": []
+  "liste": [
+   {
+    "id": "1798388364365",
+    "canli": false,
+    "rakip": "GÖRELE DONDURMA SK",
+    "tarih": "2026-12-27",
+    "saat": "20:00",
+    "yer": "Atatürk Gençlik Stadyum",
+    "biz": "",
+    "onlar": "",
+    "dk": "",
+    "goller": "",
+    "sut": "",
+    "isabet": "",
+    "top": "",
+    "korner": "",
+    "faul": "",
+    "anlatim": "",
+    "logo": "foto/1798388364529.jpg"
+   }
+  ]
  }
 }
